@@ -4,7 +4,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using Random = UnityEngine.Random;
 
-namespace Pacore.PashaBibko
+namespace Pacore.Extensions
 {
     public static class CollectionExtensions
     {

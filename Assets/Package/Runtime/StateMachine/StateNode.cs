@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Pacore.PashaBibko.StateMachine
+namespace Pacore.StateMachine
 {
     internal class StateNode<TData> where TData : struct
     {

@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Pacore.PashaBibko.StateMachine
+namespace Pacore.StateMachine
 {
     public abstract class BaseState<TData> where TData : struct
     {

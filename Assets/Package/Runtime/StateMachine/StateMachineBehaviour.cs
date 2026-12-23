@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
-namespace Pacore.PashaBibko.StateMachine
+namespace Pacore.StateMachine
 {
     public class StateMachineBehaviour<TData> : MonoBehaviour where TData : struct
     {

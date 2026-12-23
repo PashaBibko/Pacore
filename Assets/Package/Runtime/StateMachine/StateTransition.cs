@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-namespace Pacore.PashaBibko.StateMachine
+namespace Pacore.StateMachine
 {
     public interface IStateTransition<TData> where TData : struct
     {

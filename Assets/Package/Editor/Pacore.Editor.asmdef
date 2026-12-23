@@ -1,7 +1,9 @@
 {
-    "name": "Pacore.PashaBibko",
-    "rootNamespace": "Pacore.PashaBibko",
-    "references": [],
+    "name": "Pacore.Editor",
+    "rootNamespace": "Pacore.Editor",
+    "references": [
+        "GUID:d8882982f8ff741a6ba9ebaf06e0ef13"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -1,4 +1,4 @@
-namespace Pacore.PashaBibko.StateMachine
+namespace Pacore.StateMachine
 {
     public interface IPredicate
     {

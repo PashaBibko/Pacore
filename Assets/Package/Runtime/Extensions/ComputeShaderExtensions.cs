@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
-namespace Pacore.PashaBibko
+namespace Pacore.Extensions
 {
     public static class ComputeShaderExtensions
     {
