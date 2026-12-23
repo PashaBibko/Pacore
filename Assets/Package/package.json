@@ -1,0 +1,9 @@
+{
+  "name": "com.pashabibko.pacore",
+  "version": "1.0.0",
+  "displayName": "Pacore",
+  "description": "",
+  "unity": "6000.3",
+  "author": { "name": "Pasha Bibko" },
+  "dependencies": {}
+} 
