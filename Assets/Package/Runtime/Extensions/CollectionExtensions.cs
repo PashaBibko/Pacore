@@ -75,15 +75,23 @@ namespace Pacore.PashaBibko
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AddToList<TKey, TValue>(this Dictionary<TKey, List<TValue>> dict, TKey key, TValue value)
+        public static TValue GetOrAdd<TKey, TValue>(this Dictionary<TKey, TValue> dict, TKey key, Func<TValue> factory)
         {
-            if (!dict.TryGetValue(key, out List<TValue> list))
+            if (!dict.TryGetValue(key, out TValue value))
             {
-                list = new List<TValue>();
-                dict.Add(key, list);
+                value = factory();
+                dict.Add(key, value);
             }
-            
-            list.Add(value);
+
+            return value;
         }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static void AddToList<TKey, TValue>(this Dictionary<TKey, List<TValue>> dict, TKey key, TValue value)
+            => dict.GetOrAdd(key, () => new List<TValue>()).Add(value);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static void AddRangeToList<TKey, TValue>(this Dictionary<TKey, List<TValue>> dict, TKey key, IEnumerable<TValue> values)
+            => dict.GetOrAdd(key, () => new List<TValue>()).AddRange(values);
     }
 }
