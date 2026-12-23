@@ -5,7 +5,7 @@ using Random = UnityEngine.Random;
 
 namespace Pacore.PashaBibko.StateMachine
 {
-    public interface IStateTransition<TData> where TData : class
+    public interface IStateTransition<TData> where TData : struct
     {
         internal bool Construct(Dictionary<Type, StateNode<TData>> nodes);
 
@@ -15,7 +15,7 @@ namespace Pacore.PashaBibko.StateMachine
 
     public class StateTransition<DataTy, ToTy> : IStateTransition<DataTy>
         where ToTy : BaseState<DataTy>
-        where DataTy : class
+        where DataTy : struct
     {
         public IPredicate Condition { get; }
         
@@ -43,7 +43,7 @@ namespace Pacore.PashaBibko.StateMachine
         BaseState<DataTy> IStateTransition<DataTy>.GetNewState() => mToState;
     }
 
-    public class RandomStateTransition<DataTy> : IStateTransition<DataTy> where DataTy : class
+    public class RandomStateTransition<DataTy> : IStateTransition<DataTy> where DataTy : struct
     {
         private readonly List<BaseState<DataTy>> mPossibleStates = new();
         private readonly Type[] mPossibleTypes;

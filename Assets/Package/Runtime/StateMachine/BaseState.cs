@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Pacore.PashaBibko.StateMachine
 {
-    public abstract class BaseState<TData> where TData : class
+    public abstract class BaseState<TData> where TData : struct
     {
         private sealed class CoroutineEntry
         {
@@ -61,14 +61,14 @@ namespace Pacore.PashaBibko.StateMachine
             }
         }
 
-        protected internal virtual void OnAttach(TData data) { }
+        protected internal virtual void OnAttach(ref TData data) { }
 
-        protected internal virtual void OnEnterState(TData data) { }
-        protected internal virtual void OnExitState(TData data) { }
+        protected internal virtual void OnEnterState(ref TData data) { }
+        protected internal virtual void OnExitState(ref TData data) { }
 
-        protected internal virtual void OnFixedUpdate(TData data) { }
-        protected internal virtual void OnLateUpdate(TData data) { }
-        protected internal virtual void OnUpdate(TData data) { }
+        protected internal virtual void OnFixedUpdate(ref TData data) { }
+        protected internal virtual void OnLateUpdate(ref TData data) { }
+        protected internal virtual void OnUpdate(ref TData data) { }
 
         // ReSharper disable once InconsistentNaming
         // Disabled to keep parity with how it is declared in normal MonoBehaviours

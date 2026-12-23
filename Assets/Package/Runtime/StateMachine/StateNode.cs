@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Pacore.PashaBibko.StateMachine
 {
-    internal class StateNode<TData> where TData : class
+    internal class StateNode<TData> where TData : struct
     {
         public HashSet<IStateTransition<TData>> Transitions { get; }
         public BaseState<TData> State { get; }

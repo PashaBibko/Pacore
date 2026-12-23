@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Pacore.PashaBibko.StateMachine
 {
-    public class StateMachineBehaviour<TData> : MonoBehaviour where TData : class
+    public class StateMachineBehaviour<TData> : MonoBehaviour where TData : struct
     {
         private readonly HashSet<IStateTransition<TData>> mGlobalTransitions = new();
         private readonly Dictionary<Type, StateNode<TData>> mNodes = new();
@@ -43,14 +43,14 @@ namespace Pacore.PashaBibko.StateMachine
             if (newState != null) ChangeState(newState);
             
             // Calls the update function of the active state
-            mCurrentNode.State.OnUpdate(SharedData);
+            mCurrentNode.State.OnUpdate(ref SharedData);
         }
 
         protected void FixedUpdate()
-            => mCurrentNode.State.OnFixedUpdate(SharedData);
+            => mCurrentNode.State.OnFixedUpdate(ref SharedData);
 
         protected void LateUpdate()
-            => mCurrentNode.State.OnLateUpdate(SharedData);
+            => mCurrentNode.State.OnLateUpdate(ref SharedData);
 
         protected void ChangeState(BaseState<TData> state)
         {
@@ -61,11 +61,11 @@ namespace Pacore.PashaBibko.StateMachine
                 return;
             }
             
-            mCurrentNode.State.OnExitState(SharedData);
+            mCurrentNode.State.OnExitState(ref SharedData);
             mCurrentNode.State.StopAllCoroutines();
             
             mCurrentNode = mNodes[state.mType];
-            mCurrentNode.State.OnEnterState(SharedData);
+            mCurrentNode.State.OnEnterState(ref SharedData);
         }
 
         protected void AddTransition(IStateTransition<TData> transition)
@@ -102,7 +102,7 @@ namespace Pacore.PashaBibko.StateMachine
             instance.transform = transform;
             instance.mType = stateType;
             
-            instance.OnAttach(SharedData);
+            instance.OnAttach(ref SharedData);
             instance.mOwner = this;
             
             return instance;
