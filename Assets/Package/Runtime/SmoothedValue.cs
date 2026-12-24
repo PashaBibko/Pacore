@@ -1,6 +1,5 @@
 using System.Runtime.CompilerServices;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace Pacore
 {
@@ -19,7 +18,10 @@ namespace Pacore
 
         public float Value
         {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => InternalValue;
+            
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
             set
             {
                 mInternalVelocity = 0f;
@@ -72,7 +74,10 @@ namespace Pacore
 
         public Vector2 Value
         {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => InternalValue;
+            
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
             set
             {
                 mInternalVelocity = Vector2.zero;
@@ -125,7 +130,10 @@ namespace Pacore
 
         public Vector3 Value
         {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => InternalValue;
+            
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
             set
             {
                 mInternalVelocity = Vector3.zero;

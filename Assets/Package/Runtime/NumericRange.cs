@@ -13,7 +13,10 @@ namespace Pacore
 
         public float Min
         {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => MinValue;
+        
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
             set
             {
                 if (value > MaxValue)
@@ -28,7 +31,10 @@ namespace Pacore
 
         public float Max
         {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => MaxValue;
+            
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
             set
             {
                 if (value < MinValue)
@@ -42,14 +48,20 @@ namespace Pacore
         }
 
         public float Range => Max - Min;
-
+        
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public float GetRandomValue() => Random.Range(MinValue, MaxValue);
-
         public NumericRange(float min = 0f, float max = 1f)
         {
             MinValue = min;
             MaxValue = max;
         }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public float GetRandomValue()
+            => Random.Range(MinValue, MaxValue);
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool Contains(float value)
+            => value >= Min && value <= Max;
     }
 }
