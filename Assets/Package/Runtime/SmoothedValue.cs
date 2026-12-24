@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
-namespace Pacore.PashaBibko
+namespace Pacore
 {
     public struct SmoothedValue
     {
