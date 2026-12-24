@@ -5,6 +5,9 @@ public class TestComponent : MonoBehaviour
 {
     public MonoBehaviourScript Script;
 
+    [RequiredField]
+    public Transform Transform;
+    
     public NumericRange Range;
 
     public SmoothedValue SmoothedFloat;

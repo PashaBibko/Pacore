@@ -11,6 +11,9 @@ namespace Pacore
     public class AlwaysExpandedInspectorAttribute : PropertyAttribute { }
 
     public interface IAlwaysExpandInspector { }
+    
+    [AttributeUsage(AttributeTargets.Field)]
+    public class RequiredFieldAttribute : PropertyAttribute { }
 
     [MeansImplicitUse, AttributeUsage(AttributeTargets.Method)]
     public class InspectorCallableAttribute : PropertyAttribute
