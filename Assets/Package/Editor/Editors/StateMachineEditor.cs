@@ -1,7 +1,7 @@
 using Pacore.StateMachine;
 using UnityEditor;
 
-namespace Pacore.Editor.StateMachine
+namespace Pacore.Editor.Editors
 {
     [CustomEditor(typeof(StateMachineBehaviour<>), editorForChildClasses: true)]
     public class StateMachineEditor : UnityEditor.Editor

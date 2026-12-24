@@ -4,12 +4,12 @@ using UnityEngine;
 namespace Pacore
 {
     [System.Serializable]
-    public struct SmoothedValue
+    public struct SmoothedValue : IAlwaysExpandInspector
     {
         [InspectorName("Value"), SerializeField]
         private float InternalValue;
 
-        [InspectorName("Smooth Time (s)"), SerializeField]
+        [InspectorName("Smooth Time"), SerializeField]
         public float SmoothTime;
 
         [InspectorName("Velocity"), HideInInspector, SerializeField]
@@ -58,12 +58,12 @@ namespace Pacore
     }
 
     [System.Serializable]
-    public struct SmoothedVector2
+    public struct SmoothedVector2 : IAlwaysExpandInspector
     {
         [InspectorName("Value"), SerializeField]
         private Vector2 InternalValue;
 
-        [InspectorName("Smooth Time (s)"), SerializeField]
+        [InspectorName("Smooth Time"), SerializeField]
         public float SmoothTime;
 
         [InspectorName("Velocity"), HideInInspector, SerializeField]
@@ -112,12 +112,12 @@ namespace Pacore
     }
 
     [System.Serializable]
-    public struct SmoothedVector3
+    public struct SmoothedVector3 : IAlwaysExpandInspector
     {
         [InspectorName("Value"), SerializeField]
         private Vector3 InternalValue;
 
-        [InspectorName("Smooth Time (s)"), SerializeField]
+        [InspectorName("Smooth Time"), SerializeField]
         public float SmoothTime;
 
         [InspectorName("Velocity"), HideInInspector, SerializeField]

@@ -8,8 +8,8 @@ namespace Pacore
     [Serializable]
     public struct NumericRange
     {
-        [SerializeField, InspectorName("Min")] private float MinValue;
-        [SerializeField, InspectorName("Max")] private float MaxValue;
+        [SerializeField] private float MinValue;
+        [SerializeField] private float MaxValue;
 
         public float Min
         {
