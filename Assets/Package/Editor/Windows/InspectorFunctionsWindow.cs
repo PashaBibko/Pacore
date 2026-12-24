@@ -8,11 +8,12 @@ using Object = UnityEngine.Object;
 
 namespace Pacore.Editor.Windows
 {
-    public class InspectorFunctionsWindow : EditorWindow
+    public class InspectorFunctionsWindow : EditorWindow, IHasCustomMenu
     {
         private readonly Dictionary<Component, bool> mExpanded = new();
 
-        // Values the user has entered for each method's parameters, kept between repaints
+        // Values the user has entered for each method's parameters, kept between repaints.
+        // Also saved to InspectorFunctionArgumentStore so they survive domain reloads
         private readonly Dictionary<(Component, MethodInfo), object[]> mArguments = new();
 
         private Vector2 mScroll;
@@ -28,6 +29,16 @@ namespace Pacore.Editor.Windows
                 "Inspector Exposed Functions",
                 EditorGUIUtility.IconContent("UnityEditor.InspectorWindow").image
             );
+        }
+
+        public void AddItemsToMenu(GenericMenu menu)
+        {
+            menu.AddItem(new GUIContent("Clear Saved Arguments"), false, () =>
+            {
+                InspectorFunctionArgumentStore.instance.Clear();
+                mArguments.Clear();
+                Repaint();
+            });
         }
 
         private void OnSelectionChange()
@@ -158,10 +169,19 @@ namespace Pacore.Editor.Windows
                     pressed = true;
                 }
                 
+                EditorGUI.BeginChangeCheck();
+
                 for (int i = 0; i < parameters.Length; i++)
                 {
                     GUIContent label = new(ObjectNames.NicifyVariableName(parameters[i].Name));
                     arguments[i] = DrawParameterField(label, parameters[i].ParameterType, arguments[i]);
+                }
+
+                if (EditorGUI.EndChangeCheck())
+                {
+                    string key = InspectorFunctionArgumentStore.GetKey(component, method);
+                    if (key != null)
+                        InspectorFunctionArgumentStore.instance.Store(key, parameters, arguments);
                 }
             }
 
@@ -175,6 +195,12 @@ namespace Pacore.Editor.Windows
                 return arguments;
 
             arguments = parameters.Select(GetDefaultValue).ToArray();
+
+            // Restore values saved before the last domain reload or editor restart, if any
+            string key = InspectorFunctionArgumentStore.GetKey(component, method);
+            if (key != null)
+                InspectorFunctionArgumentStore.instance.TryLoad(key, parameters, arguments);
+
             mArguments[(component, method)] = arguments;
             return arguments;
         }
