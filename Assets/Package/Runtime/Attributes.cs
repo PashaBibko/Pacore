@@ -1,4 +1,5 @@
 using System;
+using JetBrains.Annotations;
 using UnityEngine;
 
 namespace Pacore
@@ -11,7 +12,7 @@ namespace Pacore
 
     public interface IAlwaysExpandInspector { }
 
-    [AttributeUsage(AttributeTargets.Method)]
+    [MeansImplicitUse, AttributeUsage(AttributeTargets.Method)]
     public class InspectorCallableAttribute : PropertyAttribute
     {
         public string InspectorMethodName { get; }

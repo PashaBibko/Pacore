@@ -1,16 +1,22 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using UnityEditor;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Pacore.Editor.Windows
 {
     public class InspectorFunctionsWindow : EditorWindow
     {
         private readonly Dictionary<Component, bool> mExpanded = new();
+
+        // Values the user has entered for each method's parameters, kept between repaints
+        private readonly Dictionary<(Component, MethodInfo), object[]> mArguments = new();
+
         private Vector2 mScroll;
-        
+
         [MenuItem("Pacore/Open Inspector Functions Window")]
         [MenuItem("Window/General/Inspector Functions Window")]
         public static void OpenWindow() => GetWindow<InspectorFunctionsWindow>();
@@ -23,16 +29,21 @@ namespace Pacore.Editor.Windows
                 EditorGUIUtility.IconContent("UnityEditor.InspectorWindow").image
             );
         }
-        
+
         private void OnSelectionChange()
         {
             mExpanded.Clear();
+
+            // Keep entered arguments for components that still exist, drop destroyed ones
+            foreach ((Component, MethodInfo) key in mArguments.Keys.Where(k => k.Item1 == null).ToList())
+                mArguments.Remove(key);
+
             Repaint();
         }
 
         private void OnHierarchyChange() => Repaint();
         private void OnInspectorUpdate() => Repaint();
-        
+
         private void OnGUI()
         {
             GameObject selected = Selection.activeGameObject;
@@ -49,11 +60,11 @@ namespace Pacore.Editor.Windows
             {
                 // Missing scripts come back as null
                 if (component == null) continue;
-                
+
                 // Returns null if it has external methods built in with Pacore (Unity components)
                 MethodInfo[] methods = GetMethods(component);
                 bool hasMethods = methods == null || methods.Length > 0;
-                
+
                 bool isOpen = mExpanded.GetValueOrDefault(component, hasMethods);
                 isOpen = EditorGUILayout.InspectorTitlebar(isOpen, component);
                 mExpanded[component] = isOpen;
@@ -61,10 +72,10 @@ namespace Pacore.Editor.Windows
                 if (isOpen)
                 {
                     EditorGUI.indentLevel++;
-                    
+
                     if (DrawComponent(component, methods))
                         EditorUtility.SetDirty(component);
-                    
+
                     EditorGUI.indentLevel--;
                 }
             }
@@ -77,7 +88,7 @@ namespace Pacore.Editor.Windows
             return component switch
             {
                 Transform => null,
-                
+
                 var _ => component.GetType()
                     .GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
                     .Where(m => m.IsDefined(typeof(InspectorCallableAttribute)))
@@ -85,7 +96,7 @@ namespace Pacore.Editor.Windows
             };
         }
 
-        private static bool DrawComponent(Component component, MethodInfo[] methods)
+        private bool DrawComponent(Component component, MethodInfo[] methods)
         {
             // Unity component methods have to be stored differently as we can't attach them to the class
             if (methods == null)
@@ -100,14 +111,116 @@ namespace Pacore.Editor.Windows
             bool pressed = false;
             foreach (MethodInfo method in methods)
             {
-                if (GUILayout.Button(method.GetCustomAttribute<InspectorCallableAttribute>().InspectorMethodName))
+                string methodName = method.GetCustomAttribute<InspectorCallableAttribute>().InspectorMethodName;
+                ParameterInfo[] parameters = method.GetParameters();
+
+                if (parameters.Length == 0)
                 {
-                    method.Invoke(component, null);
-                    pressed = true;
+                    if (GUILayout.Button(methodName))
+                    {
+                        method.Invoke(component, null);
+                        pressed = true;
+                    }
+
+                    continue;
                 }
+
+                pressed |= DrawMethodWithParameters(component, method, methodName, parameters);
             }
 
             return pressed;
+        }
+
+        private bool DrawMethodWithParameters(Component component, MethodInfo method, string methodName, ParameterInfo[] parameters)
+        {
+            object[] arguments = GetArguments(component, method, parameters);
+            bool pressed = false;
+
+            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+
+            ParameterInfo[] unsupported = parameters.Where(p => !IsSupported(p.ParameterType)).ToArray();
+            if (unsupported.Length > 0)
+            {
+                string list = string.Join(", ", unsupported.Select(p => $"{p.Name} ({p.ParameterType.Name})"));
+                EditorGUILayout.HelpBox($"{methodName}: unsupported parameter types: {list}", MessageType.Warning);
+            }
+            else
+            {
+                if (GUILayout.Button(methodName))
+                {
+                    method.Invoke(component, arguments);
+                    pressed = true;
+                }
+                
+                for (int i = 0; i < parameters.Length; i++)
+                {
+                    GUIContent label = new(ObjectNames.NicifyVariableName(parameters[i].Name));
+                    arguments[i] = DrawParameterField(label, parameters[i].ParameterType, arguments[i]);
+                }
+            }
+
+            EditorGUILayout.EndVertical();
+            return pressed;
+        }
+
+        private object[] GetArguments(Component component, MethodInfo method, ParameterInfo[] parameters)
+        {
+            if (mArguments.TryGetValue((component, method), out object[] arguments))
+                return arguments;
+
+            arguments = parameters.Select(GetDefaultValue).ToArray();
+            mArguments[(component, method)] = arguments;
+            return arguments;
+        }
+
+        private static object GetDefaultValue(ParameterInfo parameter)
+        {
+            Type type = parameter.ParameterType;
+
+            // Respect C# default parameter values, e.g. void Foo(int count = 5)
+            if (parameter.HasDefaultValue && parameter.DefaultValue != null)
+                return type.IsEnum ? Enum.ToObject(type, parameter.DefaultValue) : parameter.DefaultValue;
+
+            return type.IsValueType ? Activator.CreateInstance(type) : null;
+        }
+
+        private static bool IsSupported(Type type)
+            => type == typeof(int)
+               || type == typeof(float)
+               || type == typeof(bool)
+               || type == typeof(Vector2)
+               || type == typeof(Vector3)
+               || type.IsEnum
+               || typeof(Object).IsAssignableFrom(type);
+
+        private static object DrawParameterField(GUIContent label, Type type, object value)
+        {
+            if (type == typeof(int))
+                return EditorGUILayout.IntField(label, (int)value);
+
+            if (type == typeof(float))
+                return EditorGUILayout.FloatField(label, (float)value);
+
+            if (type == typeof(bool))
+                return EditorGUILayout.Toggle(label, (bool)value);
+
+            if (type == typeof(Vector2))
+                return EditorGUILayout.Vector2Field(label, (Vector2)value);
+
+            if (type == typeof(Vector3))
+                return EditorGUILayout.Vector3Field(label, (Vector3)value);
+
+            if (type.IsEnum)
+            {
+                return type.IsDefined(typeof(FlagsAttribute))
+                    ? EditorGUILayout.EnumFlagsField(label, (Enum)value)
+                    : EditorGUILayout.EnumPopup(label, (Enum)value);
+            }
+
+            if (typeof(Object).IsAssignableFrom(type))
+                return EditorGUILayout.ObjectField(label, (Object)value, type, true);
+
+            return value;
         }
 
         private static bool DrawUnityComponent(Component component)
