@@ -8,9 +8,14 @@ namespace Pacore.Editor.Drawers
     {
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
         {
+            bool wasEnabled = GUI.enabled;
             GUI.enabled = false;
+            
             EditorGUI.PropertyField(position, property, label);
-            GUI.enabled = true;
+            GUI.enabled = wasEnabled;
         }
+
+        public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
+            => EditorGUI.GetPropertyHeight(property, label);
     }
 }

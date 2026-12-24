@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Pacore.Editor.Drawers
 {
-    [CustomPropertyDrawer(typeof(InspectorReadOnlyAttribute))]
+    [CustomPropertyDrawer(typeof(AlwaysExpandedInspectorAttribute))]
     [CustomPropertyDrawer(typeof(IAlwaysExpandInspector), useForChildren: true)]
     public class AlwaysExpandedDrawer : PropertyDrawer
     {
