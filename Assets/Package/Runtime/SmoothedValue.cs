@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Pacore
 {
@@ -12,8 +13,7 @@ namespace Pacore
         [InspectorName("Smooth Time"), SerializeField]
         public float SmoothTime;
 
-        [InspectorName("Velocity"), HideInInspector, SerializeField]
-        private float InternalVelocity;
+        private float mInternalVelocity;
 
         public float? Target { get; set; }
 
@@ -22,12 +22,12 @@ namespace Pacore
             get => InternalValue;
             set
             {
-                InternalVelocity = 0f;
+                mInternalVelocity = 0f;
                 InternalValue = value;
             }
         }
 
-        public float Velocity => InternalVelocity;
+        public float Velocity => mInternalVelocity;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public SmoothedValue(float smoothTime, float initial = 0.0f, float? target = null)
@@ -36,7 +36,7 @@ namespace Pacore
             SmoothTime = smoothTime;
             Target = target;
 
-            InternalVelocity = 0.0f;
+            mInternalVelocity = 0.0f;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -46,7 +46,7 @@ namespace Pacore
             (
                 current: Value,
                 target: Target ?? Value,
-                currentVelocity: ref InternalVelocity,
+                currentVelocity: ref mInternalVelocity,
                 smoothTime: SmoothTime,
                 maxSpeed: Mathf.Infinity,
                 deltaTime: dt ?? Time.deltaTime
@@ -66,8 +66,7 @@ namespace Pacore
         [InspectorName("Smooth Time"), SerializeField]
         public float SmoothTime;
 
-        [InspectorName("Velocity"), HideInInspector, SerializeField]
-        private Vector2 InternalVelocity;
+        private Vector2 mInternalVelocity;
 
         public Vector2? Target { get; set; }
 
@@ -76,12 +75,12 @@ namespace Pacore
             get => InternalValue;
             set
             {
-                InternalVelocity = Vector2.zero;
+                mInternalVelocity = Vector2.zero;
                 InternalValue = value;
             }
         }
 
-        public Vector2 Velocity => InternalVelocity;
+        public Vector2 Velocity => mInternalVelocity;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public SmoothedVector2(float smoothTime, Vector2? initial = null, Vector2? target = null)
@@ -90,7 +89,7 @@ namespace Pacore
             SmoothTime = smoothTime;
             Target = target;
 
-            InternalVelocity = Vector2.zero;
+            mInternalVelocity = Vector2.zero;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -100,7 +99,7 @@ namespace Pacore
             (
                 current: Value,
                 target: Target ?? Value,
-                currentVelocity: ref InternalVelocity,
+                currentVelocity: ref mInternalVelocity,
                 smoothTime: SmoothTime,
                 maxSpeed: Mathf.Infinity,
                 deltaTime: dt ?? Time.deltaTime
@@ -120,8 +119,7 @@ namespace Pacore
         [InspectorName("Smooth Time"), SerializeField]
         public float SmoothTime;
 
-        [InspectorName("Velocity"), HideInInspector, SerializeField]
-        private Vector3 InternalVelocity;
+        private Vector3 mInternalVelocity;
 
         public Vector3? Target { get; set; }
 
@@ -130,12 +128,12 @@ namespace Pacore
             get => InternalValue;
             set
             {
-                InternalVelocity = Vector3.zero;
+                mInternalVelocity = Vector3.zero;
                 InternalValue = value;
             }
         }
 
-        public Vector3 Velocity => InternalVelocity;
+        public Vector3 Velocity => mInternalVelocity;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public SmoothedVector3(float smoothTime, Vector3? initial = null, Vector3? target = null)
@@ -144,7 +142,7 @@ namespace Pacore
             SmoothTime = smoothTime;
             Target = target;
 
-            InternalVelocity = Vector3.zero;
+            mInternalVelocity = Vector3.zero;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -154,7 +152,7 @@ namespace Pacore
             (
                 current: Value,
                 target: Target ?? Value,
-                currentVelocity: ref InternalVelocity,
+                currentVelocity: ref mInternalVelocity,
                 smoothTime: SmoothTime,
                 maxSpeed: Mathf.Infinity,
                 deltaTime: dt ?? Time.deltaTime
