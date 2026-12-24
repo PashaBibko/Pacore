@@ -111,28 +111,31 @@ namespace Pacore.Editor.Windows
             bool pressed = false;
             foreach (MethodInfo method in methods)
             {
-                string methodName = method.GetCustomAttribute<InspectorCallableAttribute>().InspectorMethodName;
-                ParameterInfo[] parameters = method.GetParameters();
-
-                if (parameters.Length == 0)
+                InspectorCallableAttribute attr = method.GetCustomAttribute<InspectorCallableAttribute>();
+                if (method.GetParameters().Length == 0)
                 {
-                    if (GUILayout.Button(methodName))
+                    if (GUILayout.Button(attr.InspectorMethodName))
                     {
-                        method.Invoke(component, null);
+                        object result = method.Invoke(component, null);
+                        if (attr.LogResult)
+                            Debug.Log(result);
+                        
                         pressed = true;
                     }
-
-                    continue;
                 }
 
-                pressed |= DrawMethodWithParameters(component, method, methodName, parameters);
+                else
+                {
+                    pressed |= DrawMethodWithParameters(component, method, attr);
+                }
             }
 
             return pressed;
         }
 
-        private bool DrawMethodWithParameters(Component component, MethodInfo method, string methodName, ParameterInfo[] parameters)
+        private bool DrawMethodWithParameters(Component component, MethodInfo method, InspectorCallableAttribute attr)
         {
+            ParameterInfo[] parameters = method.GetParameters();
             object[] arguments = GetArguments(component, method, parameters);
             bool pressed = false;
 
@@ -142,13 +145,16 @@ namespace Pacore.Editor.Windows
             if (unsupported.Length > 0)
             {
                 string list = string.Join(", ", unsupported.Select(p => $"{p.Name} ({p.ParameterType.Name})"));
-                EditorGUILayout.HelpBox($"{methodName}: unsupported parameter types: {list}", MessageType.Warning);
+                EditorGUILayout.HelpBox($"{attr.InspectorMethodName}: unsupported parameter types: {list}", MessageType.Warning);
             }
             else
             {
-                if (GUILayout.Button(methodName))
+                if (GUILayout.Button(attr.InspectorMethodName))
                 {
-                    method.Invoke(component, arguments);
+                    object result = method.Invoke(component, arguments);
+                    if (attr.LogResult)
+                        Debug.Log($"{attr.InspectorMethodName} returned: [{result}]");
+                    
                     pressed = true;
                 }
                 

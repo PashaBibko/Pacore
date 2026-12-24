@@ -16,10 +16,13 @@ namespace Pacore
     public class InspectorCallableAttribute : PropertyAttribute
     {
         public string InspectorMethodName { get; }
+        
+        public bool LogResult { get; }
 
-        public InspectorCallableAttribute(string inspectorMethodName)
+        public InspectorCallableAttribute(string inspectorMethodName, bool logResult = false)
         {
             InspectorMethodName = inspectorMethodName;
+            LogResult = logResult;
         }
     }
 }
