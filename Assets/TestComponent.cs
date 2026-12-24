@@ -11,7 +11,6 @@ public class TestComponent : MonoBehaviour
     public SmoothedVector2 SmoothedVector2;
     public SmoothedVector3 SmoothedVector3;
     
-    [InspectorReadOnly]
     public int IntegerValue;
 
     [InspectorCallable("Test Function")]
