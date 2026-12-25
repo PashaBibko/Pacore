@@ -44,10 +44,10 @@ namespace Pacore
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public float Update(float? dt = null)
         {
-            return Value = Mathf.SmoothDamp
+            return InternalValue = Mathf.SmoothDamp
             (
-                current: Value,
-                target: Target ?? Value,
+                current: InternalValue,
+                target: Target ?? InternalValue,
                 currentVelocity: ref mInternalVelocity,
                 smoothTime: SmoothTime,
                 maxSpeed: Mathf.Infinity,
@@ -56,7 +56,7 @@ namespace Pacore
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static implicit operator float(SmoothedValue v) => v.Value;
+        public static implicit operator float(SmoothedValue v) => v.InternalValue;
     }
 
     [System.Serializable]
@@ -100,10 +100,10 @@ namespace Pacore
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Vector2 Update(float? dt = null)
         {
-            return Value = Vector2.SmoothDamp
+            return InternalValue = Vector2.SmoothDamp
             (
-                current: Value,
-                target: Target ?? Value,
+                current: InternalValue,
+                target: Target ?? InternalValue,
                 currentVelocity: ref mInternalVelocity,
                 smoothTime: SmoothTime,
                 maxSpeed: Mathf.Infinity,
@@ -112,7 +112,7 @@ namespace Pacore
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static implicit operator Vector2(SmoothedVector2 v) => v.Value;
+        public static implicit operator Vector2(SmoothedVector2 v) => v.InternalValue;
     }
 
     [System.Serializable]
@@ -156,10 +156,10 @@ namespace Pacore
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Vector3 Update(float? dt = null)
         {
-            return Value = Vector3.SmoothDamp
+            return InternalValue = Vector3.SmoothDamp
             (
-                current: Value,
-                target: Target ?? Value,
+                current: InternalValue,
+                target: Target ?? InternalValue,
                 currentVelocity: ref mInternalVelocity,
                 smoothTime: SmoothTime,
                 maxSpeed: Mathf.Infinity,
@@ -168,6 +168,6 @@ namespace Pacore
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static implicit operator Vector3(SmoothedVector3 v) => v.Value;
+        public static implicit operator Vector3(SmoothedVector3 v) => v.InternalValue;
     }
 }
