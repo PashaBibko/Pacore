@@ -19,21 +19,46 @@ namespace Pacore.StateMachine
         {
             // Makes sure the initial state has been set
             if (mCurrentNode == null)
+            {
                 Debug.LogError($"State type {GetType().Name} has not had its initial state set");
+                return;
+            }
+
+            // Lets the initial state's predicates initialize themselves (e.g. timers)
+            NotifyPredicatesOfEntry(mCurrentNode);
+        }
+
+        // Tells the predicates of a node's transitions, and the global ones (which are active in every
+        // state), that a state has been entered so they can reset (e.g. triggers and timers)
+        private void NotifyPredicatesOfEntry(StateNode<TData> node)
+        {
+            foreach (IStateTransition<TData> transition in mGlobalTransitions)
+                transition.Condition.OnStateEntered();
+
+            foreach (IStateTransition<TData> transition in node.Transitions)
+                transition.Condition.OnStateEntered();
         }
         
-        // Tries to find any state that it can transition to
+        // Tries to find any state that it can transition to. Only stops evaluating predicates early
+        // when the state will actually change, so every predicate is otherwise evaluated each frame
         private BaseState<TData> TryTransition()
         {
             foreach (IStateTransition<TData> transition in mGlobalTransitions)
-                if (transition.Condition.Evaluate())
-                    return transition.GetNewState();
+                if (TryGetNewState(transition, out BaseState<TData> state))
+                    return state;
             
             foreach (IStateTransition<TData> transition in mCurrentNode.Transitions)
-                if (transition.Condition.Evaluate())
-                    return transition.GetNewState();
+                if (TryGetNewState(transition, out BaseState<TData> state))
+                    return state;
 
             return null;
+        }
+
+        // A transition into the active state (e.g. a global one) is not a change, so keeps evaluating
+        private bool TryGetNewState(IStateTransition<TData> transition, out BaseState<TData> state)
+        {
+            state = transition.Condition.Evaluate() ? transition.GetNewState() : null;
+            return state != null && state != mCurrentNode.State;
         }
         
         protected void Update()
@@ -65,6 +90,9 @@ namespace Pacore.StateMachine
             mCurrentNode.State.StopAllCoroutines();
             
             mCurrentNode = mNodes[state.mType];
+
+            // Predicates are reset before OnEnterState so triggers set inside it are not cleared
+            NotifyPredicatesOfEntry(mCurrentNode);
             mCurrentNode.State.OnEnterState(ref SharedData);
         }
 
